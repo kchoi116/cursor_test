@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>簡易記帳</title>
+    <style>
+      :root {
+        --bg: #121418;
+        --surface: #1c1f26;
+        --border: #2e3440;
+        --text: #e6e9ef;
+        --muted: #8b929e;
+        --accent: #5d9cec;
+        --accent-hover: #7eb0f5;
+        --danger: #e06c75;
+        --positive: #98c379;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          "Noto Sans TC",
+          sans-serif;
+        background:
+          radial-gradient(ellipse 80% 55% at 50% -15%, rgba(93, 156, 236, 0.14), transparent 55%),
+          var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding: 1.25rem clamp(1rem, 4vw, 2rem);
+      }
+
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        max-width: 520px;
+        margin: 0 auto 1.25rem;
+        flex-wrap: wrap;
+      }
+
+      .hero-text {
+        flex: 1;
+        min-width: 160px;
+      }
+
+      .hero-tagline {
+        margin: 0.35rem 0 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-art {
+        flex-shrink: 0;
+        width: clamp(112px, 34vw, 140px);
+        filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+      }
+
+      .hero-art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .card-illus {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .card-illus-mini {
+        width: 42px;
+        flex-shrink: 0;
+        opacity: 0.92;
+      }
+
+      .card-illus-mini svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .card-illus-title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .card-illus-desc {
+        margin: 0.35rem 0 0;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        display: block;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        max-width: 520px;
+        margin: 0 auto 1.25rem;
+      }
+
+      body.overspent {
+        --bg: #2a1116;
+        --surface: #34181d;
+        --border: #7d3944;
+        --accent: #ff717f;
+        --accent-hover: #ff8e99;
+        --muted: #d4a4ab;
+        --positive: #ff9ea8;
+      }
+
+      body.overspent .hero-tagline {
+        color: #f0bcc4;
+      }
+
+      label {
+        display: block;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+
+      .field {
+        margin-bottom: 1rem;
+      }
+
+      .field-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .field-row .field {
+        flex: 1;
+        margin-bottom: 0;
+        min-width: 140px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 78px;
+      }
+
+      .payer-fieldset {
+        margin: 0;
+        padding: 0.65rem 0.85rem 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+
+      .payer-fieldset legend {
+        padding: 0 0.35rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .payer-options {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .payer-options label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .payer-options input[type="radio"] {
+        width: auto;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 8px;
+        border: none;
+        padding: 0.6rem 1rem;
+      }
+
+      .btn-add {
+        flex: 1;
+        background: var(--accent);
+        color: #0d1117;
+        font-weight: 600;
+      }
+
+      .btn-add:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-cancel {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .btn-cancel:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+
+      .summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .summary-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .summary-coin {
+        width: 28px;
+        flex-shrink: 0;
+        opacity: 0.9;
+      }
+
+      .summary-coin svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .summary-label {
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      .summary-total {
+        font-size: 1.35rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: var(--positive);
+      }
+
+      .summary-controls {
+        margin: 0 0 1rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .control-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .control-grid .field {
+        margin-bottom: 0;
+      }
+
+      .budget-note {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      @media (max-width: 520px) {
+        .control-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .breakdown {
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .breakdown-title {
+        margin: 0 0 0.45rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0.22rem 0.55rem;
+        font-size: 0.8rem;
+        background: #1a202b;
+      }
+
+      .chip-name {
+        color: var(--muted);
+      }
+
+      .chip-value {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+
+      .chip-empty {
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+
+      li:last-child {
+        border-bottom: none;
+      }
+
+      .record-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .record-name {
+        font-weight: 500;
+      }
+
+      .record-meta {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+      }
+
+      .record-amount-wrap {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .record-amount {
+        font-weight: 600;
+      }
+
+      .btn-delete {
+        background: transparent;
+        color: var(--danger);
+        padding: 0.25rem 0.35rem;
+        font-size: 0.8125rem;
+        margin-top: 0.2rem;
+      }
+
+      .btn-delete:hover {
+        text-decoration: underline;
+      }
+
+      .btn-edit {
+        background: transparent;
+        color: var(--accent-hover);
+        padding: 0.25rem 0.35rem;
+        font-size: 0.8125rem;
+        margin-top: 0.1rem;
+      }
+
+      .btn-edit:hover {
+        text-decoration: underline;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 1rem 0;
+      }
+
+      .fly-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        overflow: hidden;
+      }
+
+      .fly-coin {
+        position: absolute;
+        font-size: 1.65rem;
+        line-height: 1;
+        will-change: transform, opacity;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        animation: moneyFlyAway 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .fly-note {
+        position: absolute;
+        padding: 0.2rem 0.45rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #6b5018;
+        background: linear-gradient(145deg, #ffe566 0%, #ffc93d 100%);
+        border: 1px solid #d4a026;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        animation: moneyFlyAway 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        white-space: nowrap;
+      }
+
+      @keyframes moneyFlyAway {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) rotate(0deg) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) rotate(var(--rot)) scale(0.35);
+        }
+      }
+
+      .remark-wrap[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-text">
+        <h1>簡易記帳</h1>
+        <p class="hero-tagline">港幣（HKD）結算 · 資料儲存在本機</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg" role="img">
+          <!-- 卡通小豬錢甖 -->
+          <ellipse cx="70" cy="118" rx="48" ry="10" fill="rgba(93,156,236,0.18)" />
+          <path
+            fill="#ea8fab"
+            stroke="#ffb8ca"
+            stroke-width="2"
+            d="M28 76c0-26 17-42 42-42s42 16 42 42c0 18-38 34-42 34s-42-16-42-34z"
+          />
+          <ellipse cx="70" cy="58" rx="34" ry="30" fill="#f4a8b8" stroke="#ffb8ca" stroke-width="2" />
+          <ellipse cx="55" cy="52" rx="5" ry="7" fill="#2e3445" />
+          <ellipse cx="85" cy="52" rx="5" ry="7" fill="#2e3445" />
+          <circle cx="57" cy="50" r="2" fill="#fff" opacity="0.85" />
+          <circle cx="87" cy="50" r="2" fill="#fff" opacity="0.85" />
+          <ellipse cx="70" cy="64" rx="10" ry="8" fill="#f089a1" opacity="0.55" />
+          <path fill="#ffb8ca" stroke="#ea8fab" stroke-width="1.5" d="M54 72h32a4 12 0 0 1-8 14H62a4 12 0 0 1-8-14z" />
+          <ellipse cx="50" cy="92" rx="9" ry="12" fill="#f4a8b8" stroke="#ffb8ca" stroke-width="1.8" />
+          <ellipse cx="90" cy="92" rx="9" ry="12" fill="#f4a8b8" stroke="#ffb8ca" stroke-width="1.8" />
+          <path
+            fill="#ffd873"
+            stroke="#e8b84a"
+            stroke-width="2"
+            d="M70 26c12 4 21 17 26 38H44c5-21 14-34 26-38z"
+          />
+          <rect x="64" y="14" width="12" height="18" rx="3" fill="#ffb8ca" stroke="#ea8fab" stroke-width="1.5" />
+          <ellipse cx="70" cy="12" rx="8" ry="6" fill="#ffb8ca" stroke="#ea8fab" stroke-width="1.5" />
+          <ellipse cx="40" cy="44" rx="12" ry="10" fill="#ffb8ca" opacity="0.35" />
+          <ellipse cx="104" cy="52" rx="10" ry="8" fill="#ffd873" opacity="0.4" />
+        </svg>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-illus">
+        <div class="card-illus-mini" aria-hidden="true">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <!-- 迷你記帳小票 -->
+            <rect x="10" y="6" width="28" height="36" rx="4" fill="#2e344d" stroke="#5d9cec" stroke-width="2" />
+            <path stroke="#8b929e" stroke-width="2" stroke-linecap="round" d="M16 14h16M16 21h22M16 28h14M16 35h18" />
+            <circle cx="36" cy="12" r="5" fill="#98c379" opacity="0.9" />
+            <path d="M34 12h4l2-2 2 2h2" stroke="#1c2330" stroke-width="1.2" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <p class="card-illus-title">新增一筆</p>
+          <span class="card-illus-desc">填妥後按「新增」即可</span>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="txDate">記帳日期</label>
+          <input id="txDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="txTradeDate">交易日期</label>
+          <input id="txTradeDate" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <fieldset class="payer-fieldset">
+          <legend>付款者</legend>
+          <div class="payer-options">
+            <label><input type="radio" name="payer" value="老公" checked /> 老公</label>
+            <label><input type="radio" name="payer" value="老婆" /> 老婆</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="field">
+        <label for="itemName">項目名稱</label>
+        <input id="itemName" type="text" maxlength="120" placeholder="例如：茶餐廳午餐、港鐵" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="amount">金額（港幣）</label>
+        <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="category">類別</label>
+        <select id="category">
+          <option value="餐飲">餐飲</option>
+          <option value="交通">交通</option>
+          <option value="購物">購物</option>
+          <option value="日常生活">日常生活</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="field remark-wrap" id="remarkWrap" hidden>
+        <label for="remarks">Remarks（其他類別備註）</label>
+        <textarea id="remarks" maxlength="180" placeholder="補充：店名、用途、票據號碼..."></textarea>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn-add" id="addBtn">新增</button>
+        <button type="button" class="btn-cancel" id="cancelEditBtn" hidden>取消更改</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="summary">
+        <span class="summary-left">
+          <span class="summary-coin" aria-hidden="true">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+              <!-- 卡通金幣 -->
+              <defs>
+                <linearGradient id="coinG" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe566" />
+                  <stop offset="100%" stop-color="#e8a838" />
+                </linearGradient>
+              </defs>
+              <circle cx="16" cy="16" r="13" fill="url(#coinG)" stroke="#c98620" stroke-width="2" />
+              <ellipse cx="12" cy="11" rx="6" ry="4" fill="#fff685" opacity="0.55" />
+              <text x="16" y="19" text-anchor="middle" font-size="11" font-weight="bold" fill="#a65f14" font-family="system-ui,sans-serif">
+                $
+              </text>
+            </svg>
+          </span>
+          <span class="summary-label">總金額（HKD）</span>
+        </span>
+        <span class="summary-total" id="totalAmount">HK$0</span>
+      </div>
+      <div class="summary-controls">
+        <div class="control-grid">
+          <div class="field">
+            <label for="monthFilter">時間 Filter（月份）</label>
+            <input id="monthFilter" type="month" />
+          </div>
+          <div class="field">
+            <label for="monthlyBudget">每月預算（HKD）</label>
+            <input id="monthlyBudget" type="number" min="0" step="0.01" placeholder="例如：10000" />
+          </div>
+        </div>
+        <p class="budget-note" id="budgetNote">以交易日期計算該月份總消費。</p>
+      </div>
+      <div class="breakdown">
+        <p class="breakdown-title">依付款者分類</p>
+        <div class="chips" id="payerTotals"></div>
+      </div>
+      <div class="breakdown">
+        <p class="breakdown-title">依類別分類（顏色識別）</p>
+        <div class="chips" id="categoryTotals"></div>
+      </div>
+      <ul id="recordList"></ul>
+      <p class="empty" id="emptyHint" hidden>尚無紀錄，請新增一筆。</p>
+    </div>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = "simple-ledger-records-v1";
+
+        var txDateEl = document.getElementById("txDate");
+        var txTradeDateEl = document.getElementById("txTradeDate");
+        var itemNameEl = document.getElementById("itemName");
+        var amountEl = document.getElementById("amount");
+        var categoryEl = document.getElementById("category");
+        var remarksEl = document.getElementById("remarks");
+        var remarkWrapEl = document.getElementById("remarkWrap");
+        var addBtn = document.getElementById("addBtn");
+        var cancelEditBtn = document.getElementById("cancelEditBtn");
+        var recordListEl = document.getElementById("recordList");
+        var totalAmountEl = document.getElementById("totalAmount");
+        var monthFilterEl = document.getElementById("monthFilter");
+        var monthlyBudgetEl = document.getElementById("monthlyBudget");
+        var budgetNoteEl = document.getElementById("budgetNote");
+        var payerTotalsEl = document.getElementById("payerTotals");
+        var categoryTotalsEl = document.getElementById("categoryTotals");
+        var emptyHintEl = document.getElementById("emptyHint");
+        var BUDGET_STORAGE_KEY = "simple-ledger-monthly-budgets-v1";
+        var monthlyBudgets = {};
+        var categoryTone = {
+          餐飲: { bg: "rgba(255, 142, 95, 0.16)", border: "#e58a59", text: "#ffc8ad" },
+          交通: { bg: "rgba(99, 186, 255, 0.16)", border: "#4ea7ec", text: "#bae2ff" },
+          購物: { bg: "rgba(186, 141, 255, 0.16)", border: "#a974e8", text: "#ddc7ff" },
+          日常生活: { bg: "rgba(255, 220, 107, 0.16)", border: "#d8b252", text: "#ffe9a5" },
+          其他: { bg: "rgba(151, 199, 120, 0.16)", border: "#87b366", text: "#d2f2bd" },
+        };
+        var editingIndex = -1;
+
+        function pad2(n) {
+          return (n < 10 ? "0" : "") + n;
+        }
+
+        function fillDefaultDates() {
+          var d = new Date();
+          var today = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+          txDateEl.value = today;
+          txTradeDateEl.value = today;
+        }
+
+        function getPayer() {
+          var el = document.querySelector('input[name="payer"]:checked');
+          return el ? el.value : "老公";
+        }
+
+        function setPayer(value) {
+          var el = document.querySelector('input[name="payer"][value="' + value + '"]');
+          if (el) el.checked = true;
+        }
+
+        function getCurrentMonth() {
+          var d = new Date();
+          return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+        }
+
+        function toMonthKey(isoDate) {
+          if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "";
+          return isoDate.slice(0, 7);
+        }
+
+        function normalizeRecord(raw) {
+          var payer = "";
+          if (raw.payer === "老婆") payer = "老婆";
+          else if (raw.payer === "老公") payer = "老公";
+
+          var dateStr = typeof raw.date === "string" ? raw.date : "";
+          var tradeDateStr = typeof raw.tradeDate === "string" ? raw.tradeDate : "";
+          if (!tradeDateStr && typeof raw.time === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.time)) {
+            tradeDateStr = raw.time;
+          }
+          var remarks = typeof raw.remarks === "string" ? raw.remarks : "";
+
+          return {
+            name: raw.name || "",
+            amount: Number(raw.amount) || 0,
+            category: raw.category || "其他",
+            date: dateStr,
+            tradeDate: tradeDateStr,
+            remarks: remarks,
+            payer: payer,
+          };
+        }
+
+        function loadRecords() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            var parsed = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(parsed)) return [];
+            return parsed.map(normalizeRecord);
+          } catch (_) {
+            return [];
+          }
+        }
+
+        function saveRecords(records) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function loadBudgets() {
+          try {
+            var raw = localStorage.getItem(BUDGET_STORAGE_KEY);
+            var parsed = raw ? JSON.parse(raw) : {};
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+            return parsed;
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function saveBudgets() {
+          localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(monthlyBudgets));
+        }
+
+        var hkMoney = new Intl.NumberFormat("zh-Hant-HK", {
+          style: "currency",
+          currency: "HKD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        });
+
+        function formatMoney(n) {
+          return hkMoney.format(n);
+        }
+
+        function formatLedgerDate(iso) {
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+          try {
+            return new Date(iso + "T12:00:00").toLocaleDateString("zh-Hant-HK", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            });
+          } catch (_) {
+            return iso;
+          }
+        }
+
+        function formatPayerDisplay(payer) {
+          if (payer === "老婆") return "2. 老婆付款";
+          if (payer === "老公") return "1. 老公付款";
+          return "";
+        }
+
+        function createChip(name, value, tone) {
+          var chip = document.createElement("span");
+          chip.className = "chip";
+          if (tone) {
+            chip.style.background = tone.bg;
+            chip.style.borderColor = tone.border;
+          }
+          var nameEl = document.createElement("span");
+          nameEl.className = "chip-name";
+          nameEl.textContent = name;
+          if (tone) nameEl.style.color = tone.text;
+          var valueEl = document.createElement("span");
+          valueEl.className = "chip-value";
+          valueEl.textContent = formatMoney(value);
+          chip.appendChild(nameEl);
+          chip.appendChild(valueEl);
+          return chip;
+        }
+
+        function renderTotals(records) {
+          var total = 0;
+          var byPayer = { 老公: 0, 老婆: 0 };
+          var byCategory = { 餐飲: 0, 交通: 0, 購物: 0, 日常生活: 0, 其他: 0 };
+
+          records.forEach(function (r) {
+            var amount = Number(r.amount) || 0;
+            total += amount;
+            if (r.payer === "老公" || r.payer === "老婆") {
+              byPayer[r.payer] += amount;
+            }
+            if (byCategory[r.category] == null) byCategory[r.category] = 0;
+            byCategory[r.category] += amount;
+          });
+
+          totalAmountEl.textContent = formatMoney(total);
+          payerTotalsEl.innerHTML = "";
+          categoryTotalsEl.innerHTML = "";
+
+          var payerEntries = Object.entries(byPayer).filter(function (entry) {
+            return entry[1] > 0;
+          });
+          if (payerEntries.length === 0) {
+            var emptyPayer = document.createElement("span");
+            emptyPayer.className = "chip-empty";
+            emptyPayer.textContent = "尚無付款者統計";
+            payerTotalsEl.appendChild(emptyPayer);
+          } else {
+            payerEntries.forEach(function (entry) {
+              payerTotalsEl.appendChild(createChip(entry[0], entry[1]));
+            });
+          }
+
+          var categoryEntries = Object.entries(byCategory).filter(function (entry) {
+            return entry[1] > 0;
+          });
+          if (categoryEntries.length === 0) {
+            var emptyCat = document.createElement("span");
+            emptyCat.className = "chip-empty";
+            emptyCat.textContent = "尚無類別統計";
+            categoryTotalsEl.appendChild(emptyCat);
+          } else {
+            categoryEntries.forEach(function (entry) {
+              categoryTotalsEl.appendChild(createChip(entry[0], entry[1], categoryTone[entry[0]]));
+            });
+          }
+        }
+
+        function getFilteredRecords(records) {
+          var month = monthFilterEl.value;
+          if (!month) return records;
+          return records.filter(function (r) {
+            return toMonthKey(r.tradeDate || r.date) === month;
+          });
+        }
+
+        function applyBudgetState(filteredRecords) {
+          var month = monthFilterEl.value || getCurrentMonth();
+          var budget = Number(monthlyBudgets[month] || 0);
+          var spend = filteredRecords.reduce(function (sum, r) {
+            return sum + (Number(r.amount) || 0);
+          }, 0);
+          var over = budget > 0 && spend > budget;
+          document.body.classList.toggle("overspent", over);
+          if (budget <= 0) {
+            budgetNoteEl.textContent = "以交易日期計算該月份總消費。尚未設定該月預算。";
+            return;
+          }
+          var diff = spend - budget;
+          if (over) {
+            budgetNoteEl.textContent = "超出預算 " + formatMoney(diff) + "（本月預算 " + formatMoney(budget) + "）";
+          } else {
+            budgetNoteEl.textContent = "預算內，尚餘 " + formatMoney(Math.abs(diff)) + "（本月預算 " + formatMoney(budget) + "）";
+          }
+        }
+
+        function syncBudgetInput() {
+          var month = monthFilterEl.value || getCurrentMonth();
+          var budget = Number(monthlyBudgets[month] || 0);
+          monthlyBudgetEl.value = budget > 0 ? String(budget) : "";
+        }
+
+        function recordSubtitle(r) {
+          var parts = [];
+          var dl = formatLedgerDate(r.date);
+          if (dl) parts.push("記帳：" + dl);
+          var td = formatLedgerDate(r.tradeDate);
+          if (td) parts.push("交易日期：" + td);
+          var payerLine = formatPayerDisplay(r.payer);
+          if (payerLine) parts.push(payerLine);
+          var categoryPart = "類別：" + (r.category || "—");
+          if (r.category === "其他" && r.remarks) {
+            categoryPart += "（" + r.remarks + "）";
+          }
+          parts.push(categoryPart);
+          return parts.join(" · ");
+        }
+
+        function playMoneyFlyAway(sourceEl, labelText) {
+          var rect = sourceEl.getBoundingClientRect();
+          var cx = rect.left + rect.width / 2;
+          var cy = rect.top + rect.height / 2;
+
+          var layer = document.createElement("div");
+          layer.className = "fly-layer";
+          layer.setAttribute("aria-hidden", "true");
+
+          var sprites = ["🪙", "💰", "💸"];
+          var n = 8;
+          for (var i = 0; i < n; i++) {
+            var sp = document.createElement("span");
+            sp.className = "fly-coin";
+            sp.textContent = sprites[i % sprites.length];
+            var angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.55;
+            var dist = 72 + Math.random() * 100;
+            var fx = Math.cos(angle) * dist;
+            var fy = Math.sin(angle) * dist - (95 + Math.random() * 70);
+            var rot = (Math.random() - 0.5) * 100 + "deg";
+            sp.style.left = cx + "px";
+            sp.style.top = cy + "px";
+            sp.style.setProperty("--fx", fx + "px");
+            sp.style.setProperty("--fy", fy + "px");
+            sp.style.setProperty("--rot", rot);
+            sp.style.animationDelay = i * 45 + "ms";
+            layer.appendChild(sp);
+          }
+
+          var slip = document.createElement("span");
+          slip.className = "fly-note";
+          slip.textContent = labelText;
+          slip.style.left = cx + "px";
+          slip.style.top = cy + "px";
+          slip.style.animationDelay = "80ms";
+          slip.style.setProperty("--fx", 24 + Math.random() * 16 + "px");
+          slip.style.setProperty("--fy", -(128 + Math.random() * 48) + "px");
+          slip.style.setProperty("--rot", "-8deg");
+          layer.appendChild(slip);
+
+          document.body.appendChild(layer);
+          setTimeout(function () {
+            layer.remove();
+          }, 1180);
+        }
+
+        function render(records) {
+          recordListEl.innerHTML = "";
+          var visibleRecords = getFilteredRecords(records);
+
+          visibleRecords.forEach(function (r) {
+            var index = r._sourceIndex;
+            var li = document.createElement("li");
+            var main = document.createElement("div");
+            main.className = "record-main";
+            var nameSpan = document.createElement("div");
+            nameSpan.className = "record-name";
+            nameSpan.textContent = r.name || "（無名稱）";
+            var meta = document.createElement("div");
+            meta.className = "record-meta";
+            meta.textContent = recordSubtitle(r);
+            main.appendChild(nameSpan);
+            main.appendChild(meta);
+
+            var right = document.createElement("div");
+            right.className = "record-amount-wrap";
+            var amt = document.createElement("div");
+            amt.className = "record-amount";
+            amt.textContent = formatMoney(Number(r.amount) || 0);
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn-delete";
+            del.textContent = "刪除";
+            del.setAttribute("data-delete-index", String(index));
+            var edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn-edit";
+            edit.textContent = "更改";
+            edit.setAttribute("data-edit-index", String(index));
+            right.appendChild(amt);
+            right.appendChild(edit);
+            right.appendChild(del);
+
+            li.appendChild(main);
+            li.appendChild(right);
+            recordListEl.appendChild(li);
+          });
+
+          renderTotals(visibleRecords);
+          applyBudgetState(visibleRecords);
+          emptyHintEl.hidden = visibleRecords.length > 0;
+        }
+
+        function resetFormForCreate() {
+          editingIndex = -1;
+          addBtn.textContent = "新增";
+          cancelEditBtn.hidden = true;
+          itemNameEl.value = "";
+          amountEl.value = "";
+          categoryEl.selectedIndex = 0;
+          remarksEl.value = "";
+          fillDefaultDates();
+          syncRemarksField();
+          setPayer("老公");
+          itemNameEl.focus();
+        }
+
+        function startEdit(index) {
+          var records = loadRecords();
+          var target = records[index];
+          if (!target) return;
+          editingIndex = index;
+          itemNameEl.value = target.name || "";
+          amountEl.value = String(Number(target.amount) || 0);
+          txDateEl.value = target.date || "";
+          txTradeDateEl.value = target.tradeDate || "";
+          categoryEl.value = target.category || "其他";
+          remarksEl.value = target.remarks || "";
+          setPayer(target.payer || "老公");
+          syncRemarksField();
+          addBtn.textContent = "儲存更改";
+          cancelEditBtn.hidden = false;
+          itemNameEl.focus();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function syncRemarksField() {
+          var isOther = categoryEl.value === "其他";
+          remarkWrapEl.hidden = !isOther;
+          if (!isOther) remarksEl.value = "";
+        }
+
+        function upsertRecord() {
+          var name = (itemNameEl.value || "").trim();
+          var amountStr = amountEl.value;
+          var amount = parseFloat(amountStr);
+          var remarks = (remarksEl.value || "").trim();
+
+          if (!txDateEl.value || !txTradeDateEl.value) {
+            fillDefaultDates();
+          }
+
+          if (!name) {
+            itemNameEl.focus();
+            return;
+          }
+          if (amountStr === "" || isNaN(amount) || amount < 0) {
+            amountEl.focus();
+            return;
+          }
+
+          var records = loadRecords();
+          var nextRecord = {
+            name: name,
+            amount: amount,
+            category: categoryEl.value,
+            date: txDateEl.value,
+            tradeDate: txTradeDateEl.value,
+            remarks: categoryEl.value === "其他" ? remarks : "",
+            payer: getPayer(),
+          };
+          if (editingIndex >= 0 && editingIndex < records.length) {
+            records[editingIndex] = nextRecord;
+          } else {
+            records.push(nextRecord);
+          }
+          saveRecords(records);
+
+          if (editingIndex < 0) {
+            playMoneyFlyAway(addBtn, formatMoney(amount));
+          }
+
+          resetFormForCreate();
+          render(withSourceIndex(records));
+        }
+
+        function withSourceIndex(records) {
+          return records.map(function (r, idx) {
+            var clone = Object.assign({}, r);
+            clone._sourceIndex = idx;
+            return clone;
+          });
+        }
+
+        function rerender() {
+          render(withSourceIndex(loadRecords()));
+        }
+
+        fillDefaultDates();
+        syncRemarksField();
+        monthlyBudgets = loadBudgets();
+        monthFilterEl.value = getCurrentMonth();
+        syncBudgetInput();
+
+        addBtn.addEventListener("click", upsertRecord);
+        cancelEditBtn.addEventListener("click", resetFormForCreate);
+        categoryEl.addEventListener("change", syncRemarksField);
+        monthFilterEl.addEventListener("change", function () {
+          syncBudgetInput();
+          rerender();
+        });
+        monthlyBudgetEl.addEventListener("change", function () {
+          var month = monthFilterEl.value || getCurrentMonth();
+          var value = parseFloat(monthlyBudgetEl.value);
+          if (isNaN(value) || value <= 0) {
+            delete monthlyBudgets[month];
+            monthlyBudgetEl.value = "";
+          } else {
+            monthlyBudgets[month] = value;
+          }
+          saveBudgets();
+          rerender();
+        });
+
+        recordListEl.addEventListener("click", function (e) {
+          var editBtn = e.target.closest("button[data-edit-index]");
+          if (editBtn) {
+            var editIdx = parseInt(editBtn.getAttribute("data-edit-index"), 10);
+            if (!isNaN(editIdx)) startEdit(editIdx);
+            return;
+          }
+          var deleteBtn = e.target.closest("button[data-delete-index]");
+          if (!deleteBtn) return;
+          var idx = parseInt(deleteBtn.getAttribute("data-delete-index"), 10);
+          if (isNaN(idx)) return;
+          var next = loadRecords();
+          next.splice(idx, 1);
+          saveRecords(next);
+          if (editingIndex === idx) {
+            resetFormForCreate();
+          } else if (editingIndex > idx) {
+            editingIndex -= 1;
+          }
+          render(withSourceIndex(next));
+        });
+
+        itemNameEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            amountEl.focus();
+          }
+        });
+        amountEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            upsertRecord();
+          }
+        });
+
+        render(withSourceIndex(loadRecords()));
+      })();
+    </script>
+  </body>
+</html>
